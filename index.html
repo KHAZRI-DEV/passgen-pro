@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PassGen Pro - Générateur de Mots de Passe Avancé</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Background Effects -->
+    <div class="bg-grid"></div>
+    <div class="bg-gradient"></div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+                    <rect x="4" y="12" width="32" height="20" rx="3" stroke="url(#logo-gradient)" stroke-width="2.5"/>
+                    <circle cx="20" cy="22" r="4" fill="url(#logo-gradient)"/>
+                    <path d="M20 8 L20 12" stroke="url(#logo-gradient)" stroke-width="2.5" stroke-linecap="round"/>
+                    <defs>
+                        <linearGradient id="logo-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#00f2ff"/>
+                            <stop offset="100%" style="stop-color:#7000ff"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <h1>PassGen <span>Pro</span></h1>
+            </div>
+            <div class="header-actions">
+                <button class="btn-icon" id="themeToggle" title="Changer le thème">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="5"/>
+                        <line x1="12" y1="1" x2="12" y2="3"/>
+                        <line x1="12" y1="21" x2="12" y2="23"/>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                        <line x1="1" y1="12" x2="3" y2="12"/>
+                        <line x1="21" y1="12" x2="23" y2="12"/>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                    </svg>
+                </button>
+                <button class="btn-icon" id="vaultToggle" title="Coffre-fort">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    </svg>
+                    <span class="badge" id="vaultCount">0</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Password Display Section -->
+            <section class="password-section">
+                <div class="password-display-wrapper">
+                    <div class="password-display" id="passwordDisplay">
+                        <span class="placeholder">Cliquez sur "Générer" pour commencer</span>
+                    </div>
+                    <button class="btn-copy" id="copyBtn" disabled>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Strength Meter -->
+                <div class="strength-meter">
+                    <div class="strength-bar">
+                        <div class="strength-fill" id="strengthFill"></div>
+                    </div>
+                    <div class="strength-info">
+                        <span class="strength-label" id="strengthLabel">Aucun mot de passe</span>
+                        <span class="entropy-value" id="entropyValue">0 bits</span>
+                    </div>
+                </div>
+
+                <!-- Password Stats -->
+                <div class="password-stats" id="passwordStats" style="display: none;">
+                    <div class="stat-item">
+                        <span class="stat-label">Longueur</span>
+                        <span class="stat-value" id="statLength">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Entropie</span>
+                        <span class="stat-value" id="statEntropy">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Temps de crack</span>
+                        <span class="stat-value" id="statCrackTime">-</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Score</span>
+                        <span class="stat-value" id="statScore">-</span>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <button class="btn btn-primary" id="generateBtn">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/>
+                        </svg>
+                        Générer
+                    </button>
+                    <button class="btn btn-secondary" id="saveBtn" disabled>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                            <polyline points="17 21 17 13 7 13 7 21"/>
+                            <polyline points="7 3 7 8 15 8"/>
+                        </svg>
+                        Sauvegarder
+                    </button>
+                    <button class="btn btn-secondary" id="telegramBtn" disabled>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 2L3 10l7 4 2 7 3-4 6 2z"/>
+                        </svg>
+                        Envoyer (Telegram)
+                    </button>
+                </div>
+            </section>
+
+            <!-- Settings Panel -->
+            <section class="settings-panel">
+                <h2 class="section-title">Paramètres de génération</h2>
+
+                <!-- Length Slider -->
+                <div class="setting-group">
+                    <label class="setting-label">
+                        Longueur du mot de passe
+                        <span class="setting-value" id="lengthValue">16</span>
+                    </label>
+                    <input type="range" id="lengthSlider" min="8" max="64" value="16" class="slider">
+                    <div class="slider-labels">
+                        <span>8</span>
+                        <span>64</span>
+                    </div>
+                </div>
+
+                <!-- Character Options -->
+                <div class="setting-group">
+                    <label class="setting-label">Types de caractères</label>
+                    <div class="checkbox-grid">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="includeUppercase" checked>
+                            <span class="checkbox-custom"></span>
+                            <span>Majuscules (A-Z)</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="includeLowercase" checked>
+                            <span class="checkbox-custom"></span>
+                            <span>Minuscules (a-z)</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="includeNumbers" checked>
+                            <span class="checkbox-custom"></span>
+                            <span>Chiffres (0-9)</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="includeSymbols">
+                            <span class="checkbox-custom"></span>
+                            <span>Symboles (!@#$...)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Special Characters Set -->
+                <div class="setting-group" id="symbolsGroup" style="display: none;">
+                    <label class="setting-label">Ensemble de symboles</label>
+                    <select id="symbolsSet" class="select-input">
+                        <option value="basic">Basique (!@#$%^&*)</option>
+                        <option value="extended">Étendu (!@#$%^&*()_+-=[]{}|;:,.<>?)</option>
+                        <option value="safe">Sûr (pas de symboles ambigus)</option>
+                        <option value="all">Tous les symboles</option>
+                    </select>
+                </div>
+
+                <!-- Advanced Options -->
+                <div class="setting-group">
+                    <label class="setting-label">Options avancées</label>
+                    <div class="checkbox-grid">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="excludeSimilar">
+                            <span class="checkbox-custom"></span>
+                            <span>Exclure similaires (i,I,l,1,0,O)</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="excludeAmbiguous">
+                            <span class="checkbox-custom"></span>
+                            <span>Exclure ambigus ({},[],(,))</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="noRepeat">
+                            <span class="checkbox-custom"></span>
+                            <span>Pas de répétition de caractères</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="pronounceable">
+                            <span class="checkbox-custom"></span>
+                            <span>Prononçable (mémorisable)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Pattern Detection -->
+                <div class="alert" id="patternAlert" style="display: none;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                        <line x1="12" y1="9" x2="12" y2="13"/>
+                        <line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                    <span id="patternText"></span>
+                </div>
+            </section>
+
+            <!-- Features Tabs -->
+            <section class="features-section">
+                <div class="tabs">
+                    <button class="tab active" data-tab="breach">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        </svg>
+                        Vérification Breach
+                    </button>
+                    <button class="tab" data-tab="history">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <polyline points="12 6 12 12 16 14"/>
+                        </svg>
+                        Historique
+                    </button>
+                    <button class="tab" data-tab="telegram">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 2L3 10l7 4 2 7 3-4 6 2z"/>
+                        </svg>
+                        Telegram OTP
+                    </button>
+                </div>
+
+                <!-- Tab Contents -->
+                <div class="tab-content active" id="breachTab">
+                    <div class="breach-checker">
+                        <h3>Vérifier si le mot de passe a été compromis</h3>
+                        <p class="text-muted">Utilise l'API Have I Been Pwned pour vérifier les fuites de données</p>
+                        <button class="btn btn-secondary" id="checkBreachBtn" disabled>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                            </svg>
+                            Vérifier maintenant
+                        </button>
+                        <div class="breach-result" id="breachResult" style="display: none;"></div>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="historyTab">
+                    <div class="history-list" id="historyList">
+                        <p class="text-muted">Aucun mot de passe généré récemment</p>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="telegramTab">
+                    <div class="telegram-setup">
+                        <h3>Configuration Telegram OTP</h3>
+                        <p class="text-muted">Connectez votre compte Telegram pour recevoir des codes OTP</p>
+                        
+                        <div class="telegram-form">
+                            <input type="text" id="telegramUsername" class="input-field" placeholder="@votre_nom_telegram">
+                            <button class="btn btn-primary" id="connectTelegramBtn">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21 2L3 10l7 4 2 7 3-4 6 2z"/>
+                                </svg>
+                                Connecter
+                            </button>
+                        </div>
+
+                        <div class="telegram-status" id="telegramStatus">
+                            <div class="status-indicator offline"></div>
+                            <span>Non connecté</span>
+                        </div>
+
+                        <div class="otp-display" id="otpDisplay" style="display: none;">
+                            <h4>Code OTP actuel</h4>
+                            <div class="otp-code" id="otpCode">------</div>
+                            <div class="otp-timer">
+                                <div class="otp-timer-bar" id="otpTimerBar"></div>
+                                <span id="otpTimeLeft">30s</span>
+                            </div>
+                        </div>
+
+                        <!-- OTP Verification Section -->
+                        <div class="otp-input-section" id="otpInputSection" style="display: none;">
+                            <h4>Vérifier le code OTP</h4>
+                            <div class="otp-verify-form">
+                                <input type="text" 
+                                       id="otpInput" 
+                                       class="otp-input-field" 
+                                       placeholder="000000" 
+                                       maxlength="6" 
+                                       inputmode="numeric"
+                                       autocomplete="off">
+                                <button class="btn btn-secondary" id="verifyOtpBtn">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polyline points="20 6 9 17 4 12"/>
+                                    </svg>
+                                    Vérifier
+                                </button>
+                            </div>
+                            
+                            <!-- Result Animation -->
+                            <div class="otp-result" id="otpResult" style="display: none;"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Vault Modal -->
+    <div class="modal" id="vaultModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    </svg>
+                    Coffre-fort de mots de passe
+                </h2>
+                <button class="btn-close" id="closeVaultBtn">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="vault-list" id="vaultList">
+                    <p class="text-muted">Aucun mot de passe sauvegardé</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div class="toast" id="toast">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        <span id="toastMessage">Message</span>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
